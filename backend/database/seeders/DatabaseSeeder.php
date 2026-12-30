@@ -17,17 +17,15 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // 1. Création des utilisateurs de test
-        $admin = User::create([
+        $admin = User::firstOrCreate(['email' => 'admin@biblio.com'], [
             'name'     => 'Admin Biblio',
-            'email'    => 'admin@biblio.com',
-            'password' => Hash::make('password'),
+            'password' => Hash::make(env('ADMIN_PASSWORD') ?: Str::random(32)),
             'role'     => 'admin',
         ]);
 
-        $member = User::create([
+        $member = User::firstOrCreate(['email' => 'member@biblio.com'], [
             'name'     => 'Membre Test',
-            'email'    => 'member@biblio.com',
-            'password' => Hash::make('password'),
+            'password' => Hash::make(env('DEMO_PASSWORD') ?: Str::random(32)),
             'role'     => 'member',
         ]);
 
@@ -43,9 +41,8 @@ class DatabaseSeeder extends Seeder
 
         $categories = [];
         foreach ($categoriesList as $catName) {
-            $categories[$catName] = Category::create([
+            $categories[$catName] = Category::firstOrCreate(['slug' => Str::slug($catName)], [
                 'label' => $catName,
-                'slug'  => Str::slug($catName),
             ]);
         }
 
@@ -465,7 +462,7 @@ class DatabaseSeeder extends Seeder
         // 4. Insertion des livres avec attribution aléatoire du stock
         foreach ($booksData as $book) {
             $book['available_copies'] = rand(3, 10);
-            Book::create($book);
+            Book::firstOrCreate(['isbn' => $book['isbn']], $book);
         }
     }
 }
